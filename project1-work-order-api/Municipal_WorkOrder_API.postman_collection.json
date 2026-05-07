@@ -1,0 +1,180 @@
+{
+  "info": {
+    "name": "Municipal Work Order Tracking API",
+    "_postman_id": "municipal-workorder-api-v1",
+    "description": "Complete Postman collection for the Municipal Work Order REST API. Covers all CRUD operations, filtering, search, and reporting endpoints.\n\nBase URL: http://localhost:8080/api/v1/work-orders\n\nRun the Spring Boot app first, then use these requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1/work-orders", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. GET All Work Orders",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}", "host": ["{{baseUrl}}"] },
+        "description": "Returns all work orders. No filters applied."
+      }
+    },
+    {
+      "name": "2. GET All — Filter by Status (OPEN)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}?status=OPEN",
+          "host": ["{{baseUrl}}"],
+          "query": [{ "key": "status", "value": "OPEN" }]
+        },
+        "description": "Filter by status. Options: OPEN, IN_PROGRESS, ON_HOLD, RESOLVED, CLOSED, CANCELLED"
+      }
+    },
+    {
+      "name": "3. GET All — Filter by Priority (HIGH)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}?priority=HIGH",
+          "host": ["{{baseUrl}}"],
+          "query": [{ "key": "priority", "value": "HIGH" }]
+        }
+      }
+    },
+    {
+      "name": "4. GET All — Filter by Issue Type (POTHOLE)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}?issueType=POTHOLE",
+          "host": ["{{baseUrl}}"],
+          "query": [{ "key": "issueType", "value": "POTHOLE" }]
+        },
+        "description": "Issue types: POTHOLE, STREETLIGHT, SIDEWALK, PARKS_MAINTENANCE, GARBAGE, GRAFFITI, DRAINAGE, ABANDONED_VEHICLE, NOISE_COMPLAINT, OTHER"
+      }
+    },
+    {
+      "name": "5. GET All — Filter OPEN + HIGH Priority",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}?status=OPEN&priority=HIGH",
+          "host": ["{{baseUrl}}"],
+          "query": [
+            { "key": "status", "value": "OPEN" },
+            { "key": "priority", "value": "HIGH" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. GET Work Order by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/1", "host": ["{{baseUrl}}"], "path": ["1"] }
+      }
+    },
+    {
+      "name": "7. GET Work Order by ID — Not Found (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/9999", "host": ["{{baseUrl}}"], "path": ["9999"] }
+      }
+    },
+    {
+      "name": "8. POST Create Work Order",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Pothole on Adelaide St N\",\n  \"description\": \"Large pothole near bus stop, approximately 30cm wide and 10cm deep. Risk to cyclists.\",\n  \"issueType\": \"POTHOLE\",\n  \"priority\": \"HIGH\",\n  \"address\": \"875 Adelaide St N, London, ON\",\n  \"ward\": \"Ward 6\",\n  \"requesterName\": \"Ahmed Hassan\",\n  \"requesterEmail\": \"ahassan@email.com\",\n  \"requesterPhone\": \"519-555-0201\",\n  \"assignedDepartment\": \"Transportation & Roads\",\n  \"estimatedResolutionDays\": 5\n}"
+        },
+        "url": { "raw": "{{baseUrl}}", "host": ["{{baseUrl}}"] }
+      }
+    },
+    {
+      "name": "9. POST Create — Validation Error (missing title)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"issueType\": \"POTHOLE\",\n  \"priority\": \"HIGH\",\n  \"address\": \"123 Main St\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}", "host": ["{{baseUrl}}"] },
+        "description": "Should return 400 with field errors"
+      }
+    },
+    {
+      "name": "10. PUT Full Update Work Order",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Pothole on Adelaide St N — UPDATED\",\n  \"description\": \"Updated description after inspection. Pothole confirmed, repair scheduled.\",\n  \"issueType\": \"POTHOLE\",\n  \"priority\": \"HIGH\",\n  \"status\": \"IN_PROGRESS\",\n  \"address\": \"875 Adelaide St N, London, ON\",\n  \"ward\": \"Ward 6\",\n  \"requesterName\": \"Ahmed Hassan\",\n  \"requesterEmail\": \"ahassan@email.com\",\n  \"requesterPhone\": \"519-555-0201\",\n  \"assignedDepartment\": \"Transportation & Roads\",\n  \"assignedCrew\": \"Crew A\",\n  \"estimatedResolutionDays\": 3\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/1", "host": ["{{baseUrl}}"], "path": ["1"] }
+      }
+    },
+    {
+      "name": "11. PATCH Update Status Only",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"RESOLVED\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/1/status", "host": ["{{baseUrl}}"], "path": ["1", "status"] },
+        "description": "Lightweight status update. Statuses: OPEN, IN_PROGRESS, ON_HOLD, RESOLVED, CLOSED, CANCELLED"
+      }
+    },
+    {
+      "name": "12. DELETE Work Order",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/1", "host": ["{{baseUrl}}"], "path": ["1"] }
+      }
+    },
+    {
+      "name": "13. GET Search by Keyword",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q=pothole",
+          "host": ["{{baseUrl}}"],
+          "query": [{ "key": "q", "value": "pothole" }]
+        },
+        "description": "Searches title, description, and address fields"
+      }
+    },
+    {
+      "name": "14. GET Reports — Summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/reports/summary", "host": ["{{baseUrl}}"], "path": ["reports", "summary"] },
+        "description": "Returns: counts by status, counts by issue type, open requests by department, average resolution days"
+      }
+    },
+    {
+      "name": "15. GET H2 Console (browser only)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "http://localhost:8080/h2-console", "host": ["http://localhost:8080/h2-console"] },
+        "description": "Open in browser. JDBC URL: jdbc:h2:mem:workorderdb | User: sa | Password: (blank)"
+      }
+    }
+  ]
+}

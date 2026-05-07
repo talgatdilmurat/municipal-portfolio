@@ -1,0 +1,51 @@
+request_id,title,issue_type,priority,status,address,ward,latitude,longitude,created_date,days_open
+1,Pothole on Oxford St E near Richmond,POTHOLE,HIGH,OPEN,"645 Oxford St E, London ON",Ward 12,42.9905,-81.2210,2024-03-01,14
+2,Streetlight outage Dundas & Clarence,STREETLIGHT,MEDIUM,IN_PROGRESS,"200 Dundas St, London ON",Ward 13,42.9857,-81.2462,2024-03-02,13
+3,Cracked sidewalk near White Oaks PS,SIDEWALK,HIGH,OPEN,"1900 Jalna Blvd, London ON",Ward 16,42.9412,-81.2598,2024-03-03,12
+4,Overflowing park bin Springbank,GARBAGE,LOW,RESOLVED,"1421 Springbank Dr, London ON",Ward 11,42.9766,-81.3043,2024-03-01,1
+5,Graffiti on Wellington Rd bus shelter,GRAFFITI,MEDIUM,OPEN,"1050 Wellington Rd S, London ON",Ward 17,42.9309,-81.2423,2024-03-04,11
+6,Fallen tree Victoria Park pathway,PARKS_MAINTENANCE,HIGH,RESOLVED,"Clarence St, London ON",Ward 13,42.9843,-81.2484,2024-03-01,0
+7,Stormwater pooling Commissioners Rd,DRAINAGE,MEDIUM,IN_PROGRESS,"900 Commissioners Rd E, London ON",Ward 8,42.9601,-81.1981,2024-03-05,10
+8,Abandoned vehicle Horton St E,ABANDONED_VEHICLE,LOW,OPEN,"487 Horton St E, London ON",Ward 7,42.9793,-81.2346,2024-03-06,9
+9,Deep pothole Adelaide St N bus stop,POTHOLE,HIGH,OPEN,"875 Adelaide St N, London ON",Ward 6,42.9987,-81.2511,2024-03-07,8
+10,After-hours construction noise Clarke,NOISE_COMPLAINT,MEDIUM,CLOSED,"120 Clarke Rd, London ON",Ward 4,42.9512,-81.1876,2024-02-20,1
+11,Flickering streetlight Kipps Lane,STREETLIGHT,MEDIUM,OPEN,"500 Kipps Ln, London ON",Ward 5,42.9934,-81.2312,2024-03-08,7
+12,Pothole cluster Wharncliffe Rd S,POTHOLE,CRITICAL,IN_PROGRESS,"400 Wharncliffe Rd S, London ON",Ward 6,42.9721,-81.2598,2024-03-09,6
+13,Vandalized park bench Gibbons Park,PARKS_MAINTENANCE,LOW,OPEN,"Gibbons Park, London ON",Ward 12,42.9901,-81.2476,2024-03-10,5
+14,Frost heave sidewalk Fanshawe Park Rd,SIDEWALK,HIGH,ON_HOLD,"1200 Fanshawe Park Rd, London ON",Ward 5,43.0212,-81.2712,2024-03-05,10
+15,Overflowing bins Downtown terminal,GARBAGE,HIGH,RESOLVED,"101 Dundas St, London ON",Ward 13,42.9843,-81.2464,2024-03-11,0
+16,Graffiti CN Rail underpass Dundas W,GRAFFITI,LOW,IN_PROGRESS,"300 Dundas St W, London ON",Ward 14,42.9856,-81.2698,2024-03-12,3
+17,Drainage backup Pond Mills Rd,DRAINAGE,CRITICAL,OPEN,"890 Pond Mills Rd, London ON",Ward 3,42.9324,-81.2087,2024-03-13,2
+18,Abandoned RV Sovereign Rd lot,ABANDONED_VEHICLE,MEDIUM,OPEN,"210 Sovereign Rd, London ON",Ward 2,42.9645,-81.2012,2024-03-14,1
+19,Broken swing set Sifton Bog Park,PARKS_MAINTENANCE,HIGH,IN_PROGRESS,"Sifton Bog, London ON",Ward 9,43.0032,-81.2845,2024-03-15,0
+20,Pothole Brydges St near Clarke,POTHOLE,HIGH,OPEN,"600 Brydges St, London ON",Ward 4,42.9512,-81.1934,2024-03-16,0
+21,Crumbling curb Wellington Rd N,SIDEWALK,MEDIUM,OPEN,"1400 Wellington Rd N, London ON",Ward 9,43.0087,-81.2434,2024-03-02,13
+22,Broken streetlight Huron St,STREETLIGHT,HIGH,OPEN,"900 Huron St, London ON",Ward 2,42.9678,-81.2234,2024-03-03,12
+23,Illegal dumping Trafalgar St,GARBAGE,HIGH,OPEN,"310 Trafalgar St, London ON",Ward 6,42.9756,-81.2598,2024-03-04,11
+24,Pothole Hamilton Rd near Clarke,POTHOLE,MEDIUM,IN_PROGRESS,"1100 Hamilton Rd, London ON",Ward 4,42.9489,-81.1823,2024-03-05,10
+25,Overhanging tree limb Waterloo St,PARKS_MAINTENANCE,MEDIUM,OPEN,"45 Waterloo St, London ON",Ward 13,42.9867,-81.2445,2024-03-06,9
+26,Flooding Wonderland Rd underpass,DRAINAGE,HIGH,OPEN,"600 Wonderland Rd N, London ON",Ward 9,43.0056,-81.2889,2024-03-07,8
+27,Graffiti on railway bridge Wharncliffe,GRAFFITI,MEDIUM,OPEN,"Wharncliffe Rd S bridge, London ON",Ward 6,42.9634,-81.2612,2024-03-08,7
+28,Noise complaint Rectory St,NOISE_COMPLAINT,LOW,CLOSED,"220 Rectory St, London ON",Ward 7,42.9801,-81.2298,2024-03-09,1
+29,Pothole Exeter Rd near Highland,POTHOLE,HIGH,OPEN,"750 Exeter Rd, London ON",Ward 8,42.9578,-81.2312,2024-03-10,5
+30,Abandoned car Dufferin Ave,ABANDONED_VEHICLE,LOW,OPEN,"380 Dufferin Ave, London ON",Ward 13,42.9867,-81.2512,2024-03-11,4
+31,Broken park light Harris Park,STREETLIGHT,MEDIUM,IN_PROGRESS,"Harris Park, London ON",Ward 6,42.9823,-81.2698,2024-03-12,3
+32,Erosion damage Greenway Park path,PARKS_MAINTENANCE,MEDIUM,OPEN,"Greenway Park, London ON",Ward 5,43.0123,-81.2534,2024-03-13,2
+33,Sidewalk crack near Centennial PS,SIDEWALK,HIGH,OPEN,"100 Centennial Ave, London ON",Ward 12,42.9934,-81.2198,2024-03-14,1
+34,Drainage blockage Pond Mills area,DRAINAGE,HIGH,OPEN,"700 Pond Mills Rd, London ON",Ward 3,42.9298,-81.2045,2024-03-01,14
+35,Pothole near Western Fair Market,POTHOLE,MEDIUM,OPEN,"870 King St E, London ON",Ward 7,42.9823,-81.2256,2024-03-02,13
+36,Graffiti on hydro box Richmond Row,GRAFFITI,LOW,RESOLVED,"450 Richmond St, London ON",Ward 13,42.9878,-81.2489,2024-03-03,2
+37,Garbage overflow Springbank south,GARBAGE,MEDIUM,OPEN,"1800 Springbank Dr, London ON",Ward 11,42.9645,-81.3167,2024-03-04,11
+38,Broken park bench Remark Ave,PARKS_MAINTENANCE,LOW,OPEN,"Remark Ave park, London ON",Ward 16,42.9434,-81.2612,2024-03-05,10
+39,Streetlight down Highbury Ave N,STREETLIGHT,HIGH,OPEN,"1500 Highbury Ave N, London ON",Ward 10,43.0078,-81.2012,2024-03-06,9
+40,Pothole Sarnia Rd near road edge,POTHOLE,HIGH,IN_PROGRESS,"1100 Sarnia Rd, London ON",Ward 9,43.0001,-81.2878,2024-03-07,8
+41,Noise from bar on Dundas St,NOISE_COMPLAINT,MEDIUM,OPEN,"550 Dundas St, London ON",Ward 13,42.9845,-81.2432,2024-03-08,7
+42,Abandoned vehicle Highbury Ave,ABANDONED_VEHICLE,HIGH,OPEN,"900 Highbury Ave N, London ON",Ward 10,42.9956,-81.2023,2024-03-09,6
+43,Pothole Commissioners Rd W,POTHOLE,MEDIUM,OPEN,"400 Commissioners Rd W, London ON",Ward 11,42.9712,-81.3145,2024-03-10,5
+44,Playground equipment broken Byron PS,PARKS_MAINTENANCE,HIGH,IN_PROGRESS,"1520 Commissioners Rd W, London ON",Ward 11,42.9654,-81.3223,2024-03-11,4
+45,Cracked sidewalk Clarke Rd N,SIDEWALK,MEDIUM,OPEN,"1200 Clarke Rd, London ON",Ward 4,42.9601,-81.1867,2024-03-12,3
+46,Storm drain blocked Proudfoot Ln,DRAINAGE,MEDIUM,OPEN,"800 Proudfoot Ln, London ON",Ward 9,42.9989,-81.2923,2024-03-13,2
+47,Streetlight out Windermere Rd,STREETLIGHT,LOW,OPEN,"300 Windermere Rd, London ON",Ward 11,42.9756,-81.3045,2024-03-14,1
+48,Pothole Horton St W near Wharncliffe,POTHOLE,CRITICAL,OPEN,"400 Horton St W, London ON",Ward 6,42.9801,-81.2634,2024-03-15,0
+49,Graffiti Fanshawe Park Rd underpass,GRAFFITI,MEDIUM,OPEN,"Fanshawe Park Rd underpass, London ON",Ward 5,43.0178,-81.2689,2024-03-16,0
+50,Fallen sign post Cheapside St,OTHER,LOW,OPEN,"200 Cheapside St, London ON",Ward 13,42.9834,-81.2501,2024-03-16,0

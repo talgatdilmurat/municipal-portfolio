@@ -1,0 +1,21 @@
+request_id,title,issue_type,priority,status,address,ward,latitude,longitude,citizen_name,department_name,crew_name,created_at,resolved_at,estimated_days,source_channel
+1,Large pothole on Oxford St E,POTHOLE,HIGH,OPEN,645 Oxford St E London ON,Ward 12,42.9905,-81.2210,Maria Santos,Transportation & Roads,,2024-03-01,,,WEB_PORTAL
+2,Streetlight out on Dundas St,STREETLIGHT,MEDIUM,IN_PROGRESS,200 Dundas St London ON,Ward 13,42.9857,-81.2462,James Okonkwo,Electrical Services,Crew B,2024-03-02,,3,PHONE
+3,Broken sidewalk near school,SIDEWALK,HIGH,OPEN,1900 Jalna Blvd London ON,Ward 16,42.9412,-81.2598,Patricia Lemay,Transportation & Roads,,2024-03-03,,7,WEB_PORTAL
+4,Overflowing garbage bin in park,GARBAGE,LOW,RESOLVED,1421 Springbank Dr London ON,Ward 11,42.9766,-81.3043,Anonymous,Parks & Recreation,Crew A,2024-03-01,2024-03-02,1,MOBILE_APP
+5,Graffiti on transit shelter,GRAFFITI,MEDIUM,OPEN,1050 Wellington Rd S London ON,Ward 17,42.9309,-81.2423,Tony Reyes,By-Law & Property,,2024-03-04,,4,EMAIL
+6,Fallen tree blocking pathway,PARKS_MAINTENANCE,HIGH,RESOLVED,Victoria Park London ON,Ward 13,42.9843,-81.2484,Anonymous,Parks & Recreation,Crew C,2024-03-01,2024-03-01,1,STAFF
+7,Water pooling on Commissioners Rd,DRAINAGE,MEDIUM,IN_PROGRESS,900 Commissioners Rd E London ON,Ward 8,42.9601,-81.1981,Sue Park,Water & Wastewater,Crew D,2024-03-05,,5,PHONE
+8,Abandoned vehicle on Horton St,ABANDONED_VEHICLE,LOW,OPEN,487 Horton St E London ON,Ward 7,42.9793,-81.2346,Bill Nguyen,By-Law & Property,,2024-03-06,,10,WEB_PORTAL
+9,Pothole on Adelaide St N,POTHOLE,HIGH,OPEN,875 Adelaide St N London ON,Ward 6,42.9987,-81.2511,Ahmed Hassan,Transportation & Roads,,2024-03-07,,5,WEB_PORTAL
+10,Noise complaint construction,NOISE_COMPLAINT,MEDIUM,CLOSED,120 Clarke Rd London ON,Ward 4,42.9512,-81.1876,Fatima Ali,By-Law & Property,Crew E,2024-02-20,2024-02-21,1,PHONE
+11,Streetlight flickering on Kipps Ln,STREETLIGHT,MEDIUM,OPEN,500 Kipps Ln London ON,Ward 5,42.9934,-81.2312,Ravi Patel,Electrical Services,,2024-03-08,,3,MOBILE_APP
+12,Pothole cluster on Wharncliffe Rd,POTHOLE,CRITICAL,IN_PROGRESS,400 Wharncliffe Rd S London ON,Ward 6,42.9721,-81.2598,Maria Santos,Transportation & Roads,Crew A,2024-03-09,,2,WEB_PORTAL
+13,Park bench vandalized,PARKS_MAINTENANCE,LOW,OPEN,Gibbons Park London ON,Ward 12,42.9901,-81.2476,Anonymous,Parks & Recreation,,2024-03-10,,10,EMAIL
+14,Sidewalk heave on Fanshawe Park Rd,SIDEWALK,HIGH,ON_HOLD,1200 Fanshawe Park Rd London ON,Ward 5,43.0212,-81.2712,Patricia Lemay,Transportation & Roads,Crew F,2024-03-05,,7,PHONE
+15,Garbage overflowing at bus terminal,GARBAGE,HIGH,RESOLVED,101 Dundas St London ON,Ward 13,42.9843,-81.2464,Anonymous,Waste Management,Crew C,2024-03-11,2024-03-11,1,STAFF
+16,Graffiti on underpass wall,GRAFFITI,LOW,IN_PROGRESS,300 Dundas St W London ON,Ward 14,42.9856,-81.2698,Anonymous,By-Law & Property,Crew E,2024-03-12,,5,WEB_PORTAL
+17,Drainage backup Pond Mills Rd,DRAINAGE,CRITICAL,OPEN,890 Pond Mills Rd London ON,Ward 3,42.9324,-81.2087,Sue Park,Water & Wastewater,,2024-03-13,,2,PHONE
+18,Abandoned RV on industrial lot,ABANDONED_VEHICLE,MEDIUM,OPEN,210 Sovereign Rd London ON,Ward 2,42.9645,-81.2012,Bill Nguyen,By-Law & Property,,2024-03-14,,10,EMAIL
+19,Playground equipment damaged,PARKS_MAINTENANCE,HIGH,IN_PROGRESS,Sifton Bog London ON,Ward 9,43.0032,-81.2845,Ravi Patel,Parks & Recreation,Crew C,2024-03-15,,3,WEB_PORTAL
+20,Pothole causing flat tires Brydges St,POTHOLE,HIGH,OPEN,600 Brydges St London ON,Ward 4,42.9512,-81.1934,Fatima Ali,Transportation & Roads,,2024-03-16,,5,MOBILE_APP

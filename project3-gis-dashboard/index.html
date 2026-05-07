@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Municipal Service Request GIS Dashboard — London, ON</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      color: #1a2433;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #1a5fa8 0%, #2d7dd2 100%);
+      border-bottom: 2px solid #1a5fa8;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .header-icon {
+      width: 40px; height: 40px;
+      background: #2d6fa8;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .header h1 { font-size: 18px; font-weight: 700; color: #ffffff; }
+    .header p  { font-size: 11px; color: #cce0f5; margin-top: 2px; }
+    .header-badge {
+      background: #ffffff;
+      color: #1a5fa8;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* LAYOUT */
+    .main { display: flex; flex: 1; overflow: hidden; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 300px;
+      background: #ffffff;
+      border-right: 1px solid #d0d7e2;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .sidebar-section {
+      border-bottom: 1px solid #e4e8ef;
+      padding: 14px 16px;
+    }
+    .sidebar-section h3 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7a99;
+      margin-bottom: 10px;
+    }
+
+    /* KPI CARDS */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-card {
+      background: #f5f7fa;
+      border: 1px solid #dde2ec;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-card .kpi-num {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .kpi-card .kpi-label {
+      font-size: 10px;
+      color: #6b7a99;
+      margin-top: 3px;
+    }
+    .kpi-card.open    .kpi-num { color: #c0392b; }
+    .kpi-card.active  .kpi-num { color: #d68910; }
+    .kpi-card.resolved .kpi-num { color: #1e8449; }
+    .kpi-card.total   .kpi-num { color: #1a5fa8; }
+
+    /* FILTERS */
+    .filter-group { margin-bottom: 10px; }
+    .filter-group label {
+      display: block;
+      font-size: 11px;
+      color: #4a5568;
+      margin-bottom: 4px;
+    }
+    select, input[type=range] {
+      width: 100%;
+      background: #f5f7fa;
+      border: 1px solid #d0d7e2;
+      color: #1a2433;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      appearance: none;
+    }
+    select:focus { outline: none; border-color: #1a5fa8; }
+
+    /* LEGEND */
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .legend-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    .legend-item.dimmed { opacity: 0.4; }
+
+    /* REQUEST LIST */
+    .request-list { flex: 1; overflow-y: auto; }
+    .request-item {
+      padding: 10px 16px;
+      border-bottom: 1px solid #edf0f5;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .request-item:hover { background: #eef4fb; }
+    .request-item .ri-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a2433;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .request-item .ri-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .tag-priority-critical { background: #fde8e8; color: #c0392b; }
+    .tag-priority-high     { background: #fef3e2; color: #d35400; }
+    .tag-priority-medium   { background: #eafaf1; color: #1e8449; }
+    .tag-priority-low      { background: #eaf4fb; color: #1a5fa8; }
+    .tag-status-open       { background: #fde8e8; color: #c0392b; }
+    .tag-status-in_progress{ background: #fef9e7; color: #d68910; }
+    .tag-status-resolved   { background: #eafaf1; color: #1e8449; }
+    .tag-status-on_hold    { background: #f5eef8; color: #7d3c98; }
+    .tag-status-closed     { background: #f2f3f4; color: #717d7e; }
+    .tag-ward              { background: #eaf4fb; color: #1a5fa8; }
+
+    /* MAP */
+    #map { flex: 1; }
+
+    /* CHART BAR */
+    .chart-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .chart-bar-label { font-size: 10px; width: 85px; color: #4a5568; text-align: right; flex-shrink: 0; }
+    .chart-bar-track {
+      flex: 1;
+      background: #e9ecf2;
+      border-radius: 4px;
+      height: 14px;
+      overflow: hidden;
+    }
+    .chart-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+    .chart-bar-count { font-size: 10px; color: #4a5568; width: 22px; text-align: left; flex-shrink: 0; }
+
+    /* POPUP */
+    .leaflet-popup-content-wrapper {
+      background: #ffffff !important;
+      border: 1px solid #1a5fa8 !important;
+      border-radius: 8px !important;
+      color: #1a2433 !important;
+      font-family: 'Segoe UI', Arial, sans-serif !important;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15) !important;
+    }
+    .leaflet-popup-tip { background: #ffffff !important; }
+    .popup-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.3;
+      color: #1a2433;
+    }
+    .popup-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .popup-row .lbl { color: #6b7a99; }
+    .popup-row .val { font-weight: 600; color: #1a2433; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f0f2f5; }
+    ::-webkit-scrollbar-thumb { background: #c0cad8; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-icon">🗺️</div>
+    <div>
+      <h1>Municipal Service Request GIS Dashboard</h1>
+      <p>City of London, Ontario — Service Request Mapping & Analysis</p>
+    </div>
+  </div>
+  <div class="header-badge">50 Requests · Q1 2024</div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- KPI CARDS -->
+    <div class="sidebar-section">
+      <h3>Overview</h3>
+      <div class="kpi-grid">
+        <div class="kpi-card total">
+          <div class="kpi-num" id="kpi-total">50</div>
+          <div class="kpi-label">Total Requests</div>
+        </div>
+        <div class="kpi-card open">
+          <div class="kpi-num" id="kpi-open">–</div>
+          <div class="kpi-label">Open</div>
+        </div>
+        <div class="kpi-card active">
+          <div class="kpi-num" id="kpi-active">–</div>
+          <div class="kpi-label">In Progress</div>
+        </div>
+        <div class="kpi-card resolved">
+          <div class="kpi-num" id="kpi-resolved">–</div>
+          <div class="kpi-label">Resolved</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="sidebar-section">
+      <h3>Filters</h3>
+      <div class="filter-group">
+        <label>Issue Type</label>
+        <select id="filter-type">
+          <option value="">All Types</option>
+          <option value="POTHOLE">Pothole</option>
+          <option value="STREETLIGHT">Streetlight</option>
+          <option value="SIDEWALK">Sidewalk</option>
+          <option value="PARKS_MAINTENANCE">Parks Maintenance</option>
+          <option value="GARBAGE">Garbage</option>
+          <option value="GRAFFITI">Graffiti</option>
+          <option value="DRAINAGE">Drainage</option>
+          <option value="ABANDONED_VEHICLE">Abandoned Vehicle</option>
+          <option value="NOISE_COMPLAINT">Noise Complaint</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Priority</label>
+        <select id="filter-priority">
+          <option value="">All Priorities</option>
+          <option value="CRITICAL">Critical</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="filter-status">
+          <option value="">All Statuses</option>
+          <option value="OPEN">Open</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="ON_HOLD">On Hold</option>
+          <option value="RESOLVED">Resolved</option>
+          <option value="CLOSED">Closed</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Ward</label>
+        <select id="filter-ward">
+          <option value="">All Wards</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- LEGEND -->
+    <div class="sidebar-section">
+      <h3>Legend — Issue Type</h3>
+      <div id="legend-container"></div>
+    </div>
+
+    <!-- ISSUE CHART -->
+    <div class="sidebar-section">
+      <h3>By Issue Type</h3>
+      <div id="chart-container"></div>
+    </div>
+
+    <!-- REQUEST LIST -->
+    <div class="sidebar-section" style="padding-bottom:0;">
+      <h3>Request List (<span id="list-count">50</span>)</h3>
+    </div>
+    <div class="request-list" id="request-list"></div>
+
+  </div><!-- /sidebar -->
+
+  <!-- MAP -->
+  <div id="map"></div>
+
+</div><!-- /main -->
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// ============================================================
+// DATA — 50 Service Requests, London ON
+// ============================================================
+const DATA = [
+  {id:1,  title:"Pothole on Oxford St E near Richmond",       type:"POTHOLE",          priority:"HIGH",     status:"OPEN",        address:"645 Oxford St E, London ON",             ward:"Ward 12", lat:42.9905, lng:-81.2210, date:"2024-03-01", days:14},
+  {id:2,  title:"Streetlight outage Dundas & Clarence",       type:"STREETLIGHT",      priority:"MEDIUM",   status:"IN_PROGRESS", address:"200 Dundas St, London ON",               ward:"Ward 13", lat:42.9857, lng:-81.2462, date:"2024-03-02", days:13},
+  {id:3,  title:"Cracked sidewalk near White Oaks PS",        type:"SIDEWALK",         priority:"HIGH",     status:"OPEN",        address:"1900 Jalna Blvd, London ON",             ward:"Ward 16", lat:42.9412, lng:-81.2598, date:"2024-03-03", days:12},
+  {id:4,  title:"Overflowing park bin Springbank",            type:"GARBAGE",          priority:"LOW",      status:"RESOLVED",    address:"1421 Springbank Dr, London ON",          ward:"Ward 11", lat:42.9766, lng:-81.3043, date:"2024-03-01", days:1},
+  {id:5,  title:"Graffiti on Wellington Rd bus shelter",      type:"GRAFFITI",         priority:"MEDIUM",   status:"OPEN",        address:"1050 Wellington Rd S, London ON",        ward:"Ward 17", lat:42.9309, lng:-81.2423, date:"2024-03-04", days:11},
+  {id:6,  title:"Fallen tree Victoria Park pathway",          type:"PARKS_MAINTENANCE",priority:"HIGH",     status:"RESOLVED",    address:"Clarence St, London ON",                 ward:"Ward 13", lat:42.9843, lng:-81.2484, date:"2024-03-01", days:0},
+  {id:7,  title:"Stormwater pooling Commissioners Rd",        type:"DRAINAGE",         priority:"MEDIUM",   status:"IN_PROGRESS", address:"900 Commissioners Rd E, London ON",     ward:"Ward 8",  lat:42.9601, lng:-81.1981, date:"2024-03-05", days:10},
+  {id:8,  title:"Abandoned vehicle Horton St E",              type:"ABANDONED_VEHICLE",priority:"LOW",      status:"OPEN",        address:"487 Horton St E, London ON",             ward:"Ward 7",  lat:42.9793, lng:-81.2346, date:"2024-03-06", days:9},
+  {id:9,  title:"Deep pothole Adelaide St N bus stop",        type:"POTHOLE",          priority:"HIGH",     status:"OPEN",        address:"875 Adelaide St N, London ON",           ward:"Ward 6",  lat:42.9987, lng:-81.2511, date:"2024-03-07", days:8},
+  {id:10, title:"After-hours construction noise Clarke",      type:"NOISE_COMPLAINT",  priority:"MEDIUM",   status:"CLOSED",      address:"120 Clarke Rd, London ON",               ward:"Ward 4",  lat:42.9512, lng:-81.1876, date:"2024-02-20", days:1},
+  {id:11, title:"Flickering streetlight Kipps Lane",          type:"STREETLIGHT",      priority:"MEDIUM",   status:"OPEN",        address:"500 Kipps Ln, London ON",                ward:"Ward 5",  lat:42.9934, lng:-81.2312, date:"2024-03-08", days:7},
+  {id:12, title:"Pothole cluster Wharncliffe Rd S",           type:"POTHOLE",          priority:"CRITICAL", status:"IN_PROGRESS", address:"400 Wharncliffe Rd S, London ON",        ward:"Ward 6",  lat:42.9721, lng:-81.2598, date:"2024-03-09", days:6},
+  {id:13, title:"Vandalized park bench Gibbons Park",         type:"PARKS_MAINTENANCE",priority:"LOW",      status:"OPEN",        address:"Gibbons Park, London ON",                ward:"Ward 12", lat:42.9901, lng:-81.2476, date:"2024-03-10", days:5},
+  {id:14, title:"Frost heave sidewalk Fanshawe Park Rd",      type:"SIDEWALK",         priority:"HIGH",     status:"ON_HOLD",     address:"1200 Fanshawe Park Rd, London ON",       ward:"Ward 5",  lat:43.0212, lng:-81.2712, date:"2024-03-05", days:10},
+  {id:15, title:"Overflowing bins Downtown terminal",         type:"GARBAGE",          priority:"HIGH",     status:"RESOLVED",    address:"101 Dundas St, London ON",               ward:"Ward 13", lat:42.9843, lng:-81.2464, date:"2024-03-11", days:0},
+  {id:16, title:"Graffiti CN Rail underpass Dundas W",        type:"GRAFFITI",         priority:"LOW",      status:"IN_PROGRESS", address:"300 Dundas St W, London ON",             ward:"Ward 14", lat:42.9856, lng:-81.2698, date:"2024-03-12", days:3},
+  {id:17, title:"Drainage backup Pond Mills Rd",              type:"DRAINAGE",         priority:"CRITICAL", status:"OPEN",        address:"890 Pond Mills Rd, London ON",           ward:"Ward 3",  lat:42.9324, lng:-81.2087, date:"2024-03-13", days:2},
+  {id:18, title:"Abandoned RV Sovereign Rd lot",              type:"ABANDONED_VEHICLE",priority:"MEDIUM",   status:"OPEN",        address:"210 Sovereign Rd, London ON",            ward:"Ward 2",  lat:42.9645, lng:-81.2012, date:"2024-03-14", days:1},
+  {id:19, title:"Broken swing set Sifton Bog Park",           type:"PARKS_MAINTENANCE",priority:"HIGH",     status:"IN_PROGRESS", address:"Sifton Bog, London ON",                  ward:"Ward 9",  lat:43.0032, lng:-81.2845, date:"2024-03-15", days:0},
+  {id:20, title:"Pothole Brydges St near Clarke",             type:"POTHOLE",          priority:"HIGH",     status:"OPEN",        address:"600 Brydges St, London ON",              ward:"Ward 4",  lat:42.9512, lng:-81.1934, date:"2024-03-16", days:0},
+  {id:21, title:"Crumbling curb Wellington Rd N",             type:"SIDEWALK",         priority:"MEDIUM",   status:"OPEN",        address:"1400 Wellington Rd N, London ON",        ward:"Ward 9",  lat:43.0087, lng:-81.2434, date:"2024-03-02", days:13},
+  {id:22, title:"Broken streetlight Huron St",                type:"STREETLIGHT",      priority:"HIGH",     status:"OPEN",        address:"900 Huron St, London ON",                ward:"Ward 2",  lat:42.9678, lng:-81.2234, date:"2024-03-03", days:12},
+  {id:23, title:"Illegal dumping Trafalgar St",               type:"GARBAGE",          priority:"HIGH",     status:"OPEN",        address:"310 Trafalgar St, London ON",            ward:"Ward 6",  lat:42.9756, lng:-81.2598, date:"2024-03-04", days:11},
+  {id:24, title:"Pothole Hamilton Rd near Clarke",            type:"POTHOLE",          priority:"MEDIUM",   status:"IN_PROGRESS", address:"1100 Hamilton Rd, London ON",            ward:"Ward 4",  lat:42.9489, lng:-81.1823, date:"2024-03-05", days:10},
+  {id:25, title:"Overhanging tree limb Waterloo St",          type:"PARKS_MAINTENANCE",priority:"MEDIUM",   status:"OPEN",        address:"45 Waterloo St, London ON",              ward:"Ward 13", lat:42.9867, lng:-81.2445, date:"2024-03-06", days:9},
+  {id:26, title:"Flooding Wonderland Rd underpass",           type:"DRAINAGE",         priority:"HIGH",     status:"OPEN",        address:"600 Wonderland Rd N, London ON",         ward:"Ward 9",  lat:43.0056, lng:-81.2889, date:"2024-03-07", days:8},
+  {id:27, title:"Graffiti on railway bridge Wharncliffe",     type:"GRAFFITI",         priority:"MEDIUM",   status:"OPEN",        address:"Wharncliffe Rd S bridge, London ON",     ward:"Ward 6",  lat:42.9634, lng:-81.2612, date:"2024-03-08", days:7},
+  {id:28, title:"Noise from bar Rectory St",                  type:"NOISE_COMPLAINT",  priority:"LOW",      status:"CLOSED",      address:"220 Rectory St, London ON",              ward:"Ward 7",  lat:42.9801, lng:-81.2298, date:"2024-03-09", days:1},
+  {id:29, title:"Pothole Exeter Rd near Highland",            type:"POTHOLE",          priority:"HIGH",     status:"OPEN",        address:"750 Exeter Rd, London ON",               ward:"Ward 8",  lat:42.9578, lng:-81.2312, date:"2024-03-10", days:5},
+  {id:30, title:"Abandoned car Dufferin Ave",                 type:"ABANDONED_VEHICLE",priority:"LOW",      status:"OPEN",        address:"380 Dufferin Ave, London ON",            ward:"Ward 13", lat:42.9867, lng:-81.2512, date:"2024-03-11", days:4},
+  {id:31, title:"Broken park light Harris Park",              type:"STREETLIGHT",      priority:"MEDIUM",   status:"IN_PROGRESS", address:"Harris Park, London ON",                 ward:"Ward 6",  lat:42.9823, lng:-81.2698, date:"2024-03-12", days:3},
+  {id:32, title:"Erosion damage Greenway Park path",          type:"PARKS_MAINTENANCE",priority:"MEDIUM",   status:"OPEN",        address:"Greenway Park, London ON",               ward:"Ward 5",  lat:43.0123, lng:-81.2534, date:"2024-03-13", days:2},
+  {id:33, title:"Sidewalk crack near Centennial PS",          type:"SIDEWALK",         priority:"HIGH",     status:"OPEN",        address:"100 Centennial Ave, London ON",          ward:"Ward 12", lat:42.9934, lng:-81.2198, date:"2024-03-14", days:1},
+  {id:34, title:"Drainage blockage Pond Mills area",          type:"DRAINAGE",         priority:"HIGH",     status:"OPEN",        address:"700 Pond Mills Rd, London ON",           ward:"Ward 3",  lat:42.9298, lng:-81.2045, date:"2024-03-01", days:14},
+  {id:35, title:"Pothole near Western Fair Market",           type:"POTHOLE",          priority:"MEDIUM",   status:"OPEN",        address:"870 King St E, London ON",               ward:"Ward 7",  lat:42.9823, lng:-81.2256, date:"2024-03-02", days:13},
+  {id:36, title:"Graffiti on hydro box Richmond Row",         type:"GRAFFITI",         priority:"LOW",      status:"RESOLVED",    address:"450 Richmond St, London ON",             ward:"Ward 13", lat:42.9878, lng:-81.2489, date:"2024-03-03", days:2},
+  {id:37, title:"Garbage overflow Springbank south",          type:"GARBAGE",          priority:"MEDIUM",   status:"OPEN",        address:"1800 Springbank Dr, London ON",          ward:"Ward 11", lat:42.9645, lng:-81.3167, date:"2024-03-04", days:11},
+  {id:38, title:"Broken park bench Remark Ave",               type:"PARKS_MAINTENANCE",priority:"LOW",      status:"OPEN",        address:"Remark Ave park, London ON",             ward:"Ward 16", lat:42.9434, lng:-81.2612, date:"2024-03-05", days:10},
+  {id:39, title:"Streetlight down Highbury Ave N",            type:"STREETLIGHT",      priority:"HIGH",     status:"OPEN",        address:"1500 Highbury Ave N, London ON",         ward:"Ward 10", lat:43.0078, lng:-81.2012, date:"2024-03-06", days:9},
+  {id:40, title:"Pothole Sarnia Rd near road edge",           type:"POTHOLE",          priority:"HIGH",     status:"IN_PROGRESS", address:"1100 Sarnia Rd, London ON",              ward:"Ward 9",  lat:43.0001, lng:-81.2878, date:"2024-03-07", days:8},
+  {id:41, title:"Noise from bar on Dundas St",                type:"NOISE_COMPLAINT",  priority:"MEDIUM",   status:"OPEN",        address:"550 Dundas St, London ON",               ward:"Ward 13", lat:42.9845, lng:-81.2432, date:"2024-03-08", days:7},
+  {id:42, title:"Abandoned vehicle Highbury Ave",             type:"ABANDONED_VEHICLE",priority:"HIGH",     status:"OPEN",        address:"900 Highbury Ave N, London ON",          ward:"Ward 10", lat:42.9956, lng:-81.2023, date:"2024-03-09", days:6},
+  {id:43, title:"Pothole Commissioners Rd W",                 type:"POTHOLE",          priority:"MEDIUM",   status:"OPEN",        address:"400 Commissioners Rd W, London ON",     ward:"Ward 11", lat:42.9712, lng:-81.3145, date:"2024-03-10", days:5},
+  {id:44, title:"Broken playground Byron PS",                 type:"PARKS_MAINTENANCE",priority:"HIGH",     status:"IN_PROGRESS", address:"1520 Commissioners Rd W, London ON",    ward:"Ward 11", lat:42.9654, lng:-81.3223, date:"2024-03-11", days:4},
+  {id:45, title:"Cracked sidewalk Clarke Rd N",               type:"SIDEWALK",         priority:"MEDIUM",   status:"OPEN",        address:"1200 Clarke Rd, London ON",              ward:"Ward 4",  lat:42.9601, lng:-81.1867, date:"2024-03-12", days:3},
+  {id:46, title:"Storm drain blocked Proudfoot Ln",           type:"DRAINAGE",         priority:"MEDIUM",   status:"OPEN",        address:"800 Proudfoot Ln, London ON",            ward:"Ward 9",  lat:42.9989, lng:-81.2923, date:"2024-03-13", days:2},
+  {id:47, title:"Streetlight out Windermere Rd",              type:"STREETLIGHT",      priority:"LOW",      status:"OPEN",        address:"300 Windermere Rd, London ON",           ward:"Ward 11", lat:42.9756, lng:-81.3045, date:"2024-03-14", days:1},
+  {id:48, title:"Pothole Horton St W near Wharncliffe",       type:"POTHOLE",          priority:"CRITICAL", status:"OPEN",        address:"400 Horton St W, London ON",             ward:"Ward 6",  lat:42.9801, lng:-81.2634, date:"2024-03-15", days:0},
+  {id:49, title:"Graffiti Fanshawe Park Rd underpass",        type:"GRAFFITI",         priority:"MEDIUM",   status:"OPEN",        address:"Fanshawe Park Rd underpass, London ON",  ward:"Ward 5",  lat:43.0178, lng:-81.2689, date:"2024-03-16", days:0},
+  {id:50, title:"Fallen sign post Cheapside St",              type:"OTHER",            priority:"LOW",      status:"OPEN",        address:"200 Cheapside St, London ON",            ward:"Ward 13", lat:42.9834, lng:-81.2501, date:"2024-03-16", days:0}
+];
+
+// ============================================================
+// COLOUR SCHEMES
+// ============================================================
+const TYPE_COLORS = {
+  POTHOLE:           "#e74c3c",
+  STREETLIGHT:       "#f1c40f",
+  SIDEWALK:          "#e67e22",
+  PARKS_MAINTENANCE: "#2ecc71",
+  GARBAGE:           "#1abc9c",
+  GRAFFITI:          "#9b59b6",
+  DRAINAGE:          "#3498db",
+  ABANDONED_VEHICLE: "#e91e8c",
+  NOISE_COMPLAINT:   "#ff6b35",
+  OTHER:             "#95a5a6"
+};
+
+const TYPE_ICONS = {
+  POTHOLE:           "🚧",
+  STREETLIGHT:       "💡",
+  SIDEWALK:          "🏗️",
+  PARKS_MAINTENANCE: "🌳",
+  GARBAGE:           "🗑️",
+  GRAFFITI:          "🖌️",
+  DRAINAGE:          "💧",
+  ABANDONED_VEHICLE: "🚗",
+  NOISE_COMPLAINT:   "🔊",
+  OTHER:             "📋"
+};
+
+const PRIORITY_RING = {
+  CRITICAL: "#ff0000",
+  HIGH:     "#ff6600",
+  MEDIUM:   "#ffcc00",
+  LOW:      "#44aaff"
+};
+
+const STATUS_OPACITY = {
+  OPEN:        1.0,
+  IN_PROGRESS: 0.85,
+  ON_HOLD:     0.6,
+  RESOLVED:    0.35,
+  CLOSED:      0.25,
+  CANCELLED:   0.2
+};
+
+// ============================================================
+// MAP INIT
+// ============================================================
+const map = L.map('map', {
+  center: [42.9849, -81.2453],
+  zoom: 12,
+  zoomControl: true
+});
+
+// Light tile layer
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap © CARTO',
+  maxZoom: 19
+}).addTo(map);
+
+// ============================================================
+// MARKER CREATION
+// ============================================================
+function createMarkerIcon(item) {
+  const color  = TYPE_COLORS[item.type]  || "#95a5a6";
+  const ring   = PRIORITY_RING[item.priority] || "#888";
+  const radius = item.priority === 'CRITICAL' ? 14 : item.priority === 'HIGH' ? 12 : 10;
+  const opacity = STATUS_OPACITY[item.status] || 0.7;
+  const icon   = TYPE_ICONS[item.type] || "📋";
+  const isResolved = ['RESOLVED','CLOSED'].includes(item.status);
+
+  const html = `
+    <div style="
+      width:${radius*2+4}px; height:${radius*2+4}px;
+      border-radius:50%;
+      background:${color};
+      border:3px solid ${ring};
+      display:flex; align-items:center; justify-content:center;
+      font-size:${radius-2}px;
+      opacity:${opacity};
+      ${isResolved ? 'filter:grayscale(60%);' : ''}
+      box-shadow:0 2px 6px rgba(0,0,0,0.5);
+    ">${icon}</div>`;
+
+  return L.divIcon({
+    html,
+    className: '',
+    iconSize: [radius*2+4, radius*2+4],
+    iconAnchor: [radius+2, radius+2]
+  });
+}
+
+// ============================================================
+// POPUP
+// ============================================================
+function buildPopup(item) {
+  const color = TYPE_COLORS[item.type] || "#888";
+  const pColor = {CRITICAL:'#ff4444',HIGH:'#f39c12',MEDIUM:'#a8d060',LOW:'#6ab4dd'}[item.priority];
+  const sColor = {OPEN:'#e74c3c',IN_PROGRESS:'#f39c12',RESOLVED:'#2ecc71',ON_HOLD:'#9b59b6',CLOSED:'#888'}[item.status] || '#888';
+  return `
+    <div style="min-width:220px;">
+      <div class="popup-title">${TYPE_ICONS[item.type] || ''} ${item.title}</div>
+      <div class="popup-row"><span class="lbl">Request ID:</span><span class="val">#${item.id}</span></div>
+      <div class="popup-row"><span class="lbl">Type:</span><span class="val" style="color:${color}">${item.type.replace(/_/g,' ')}</span></div>
+      <div class="popup-row"><span class="lbl">Priority:</span><span class="val" style="color:${pColor}">${item.priority}</span></div>
+      <div class="popup-row"><span class="lbl">Status:</span><span class="val" style="color:${sColor}">${item.status.replace(/_/g,' ')}</span></div>
+      <div class="popup-row"><span class="lbl">Ward:</span><span class="val">${item.ward}</span></div>
+      <div class="popup-row"><span class="lbl">Address:</span><span class="val" style="font-size:10px">${item.address}</span></div>
+      <div class="popup-row"><span class="lbl">Submitted:</span><span class="val">${item.date}</span></div>
+      <div class="popup-row"><span class="lbl">Days Open:</span><span class="val">${item.days}</span></div>
+    </div>`;
+}
+
+// ============================================================
+// STATE & LAYERS
+// ============================================================
+let markers = [];
+let activeFilters = { type:'', priority:'', status:'', ward:'' };
+
+function createMarkers(data) {
+  markers.forEach(m => map.removeLayer(m.marker));
+  markers = [];
+  data.forEach(item => {
+    const marker = L.marker([item.lat, item.lng], { icon: createMarkerIcon(item) })
+      .bindPopup(buildPopup(item), { maxWidth: 260 })
+      .addTo(map);
+    marker.on('click', () => highlightListItem(item.id));
+    markers.push({ id: item.id, marker });
+  });
+}
+
+function highlightListItem(id) {
+  document.querySelectorAll('.request-item').forEach(el => el.style.background = '');
+  const el = document.getElementById('ri-' + id);
+  if (el) {
+    el.style.background = '#1a3a5c';
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+// ============================================================
+// FILTER + RENDER
+// ============================================================
+function getFiltered() {
+  return DATA.filter(item => {
+    if (activeFilters.type     && item.type     !== activeFilters.type)     return false;
+    if (activeFilters.priority && item.priority !== activeFilters.priority) return false;
+    if (activeFilters.status   && item.status   !== activeFilters.status)   return false;
+    if (activeFilters.ward     && item.ward     !== activeFilters.ward)     return false;
+    return true;
+  });
+}
+
+function render() {
+  const filtered = getFiltered();
+
+  // KPIs
+  document.getElementById('kpi-total').textContent    = filtered.length;
+  document.getElementById('kpi-open').textContent     = filtered.filter(x => x.status === 'OPEN').length;
+  document.getElementById('kpi-active').textContent   = filtered.filter(x => x.status === 'IN_PROGRESS').length;
+  document.getElementById('kpi-resolved').textContent = filtered.filter(x => ['RESOLVED','CLOSED'].includes(x.status)).length;
+
+  // Markers
+  createMarkers(filtered);
+
+  // List
+  document.getElementById('list-count').textContent = filtered.length;
+  const listEl = document.getElementById('request-list');
+  listEl.innerHTML = '';
+  filtered.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'request-item';
+    div.id = 'ri-' + item.id;
+    div.innerHTML = `
+      <div class="ri-title">#${item.id} — ${item.title}</div>
+      <div class="ri-meta">
+        <span class="tag tag-priority-${item.priority.toLowerCase()}">${item.priority}</span>
+        <span class="tag tag-status-${item.status.toLowerCase()}">${item.status.replace(/_/g,' ')}</span>
+        <span class="tag tag-ward">${item.ward}</span>
+      </div>`;
+    div.onclick = () => {
+      const m = markers.find(x => x.id === item.id);
+      if (m) { map.setView([item.lat, item.lng], 15); m.marker.openPopup(); }
+      highlightListItem(item.id);
+    };
+    listEl.appendChild(div);
+  });
+
+  // Bar chart
+  const counts = {};
+  Object.keys(TYPE_COLORS).forEach(t => counts[t] = 0);
+  filtered.forEach(item => { if (counts[item.type] !== undefined) counts[item.type]++; });
+  const maxCount = Math.max(...Object.values(counts), 1);
+  const chartEl = document.getElementById('chart-container');
+  chartEl.innerHTML = '';
+  Object.entries(counts).sort((a,b) => b[1]-a[1]).filter(([,v]) => v > 0).forEach(([type, count]) => {
+    const label = type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).replace('Maintenance', 'Maint.');
+    const pct = (count / maxCount * 100).toFixed(0);
+    chartEl.innerHTML += `
+      <div class="chart-bar-row">
+        <div class="chart-bar-label">${label}</div>
+        <div class="chart-bar-track">
+          <div class="chart-bar-fill" style="width:${pct}%;background:${TYPE_COLORS[type]}"></div>
+        </div>
+        <div class="chart-bar-count">${count}</div>
+      </div>`;
+  });
+}
+
+// ============================================================
+// LEGEND
+// ============================================================
+function buildLegend() {
+  const el = document.getElementById('legend-container');
+  Object.entries(TYPE_COLORS).forEach(([type, color]) => {
+    const div = document.createElement('div');
+    div.className = 'legend-item';
+    div.id = 'leg-' + type;
+    const label = type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    div.innerHTML = `<div class="legend-dot" style="background:${color}"></div><span>${TYPE_ICONS[type]} ${label}</span>`;
+    div.onclick = () => {
+      const sel = document.getElementById('filter-type');
+      sel.value = sel.value === type ? '' : type;
+      activeFilters.type = sel.value;
+      render();
+    };
+    el.appendChild(div);
+  });
+}
+
+// ============================================================
+// WARD DROPDOWN
+// ============================================================
+function buildWardFilter() {
+  const wards = [...new Set(DATA.map(d => d.ward))].sort((a,b) => {
+    const an = parseInt(a.replace(/\D/g,'')), bn = parseInt(b.replace(/\D/g,''));
+    return an - bn;
+  });
+  const sel = document.getElementById('filter-ward');
+  wards.forEach(w => {
+    const opt = document.createElement('option');
+    opt.value = w; opt.textContent = w;
+    sel.appendChild(opt);
+  });
+}
+
+// ============================================================
+// FILTER EVENTS
+// ============================================================
+document.getElementById('filter-type').addEventListener('change', e => {
+  activeFilters.type = e.target.value; render();
+});
+document.getElementById('filter-priority').addEventListener('change', e => {
+  activeFilters.priority = e.target.value; render();
+});
+document.getElementById('filter-status').addEventListener('change', e => {
+  activeFilters.status = e.target.value; render();
+});
+document.getElementById('filter-ward').addEventListener('change', e => {
+  activeFilters.ward = e.target.value; render();
+});
+
+// ============================================================
+// INIT
+// ============================================================
+buildLegend();
+buildWardFilter();
+render();
+</script>
+</body>
+</html>
