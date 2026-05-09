@@ -1,8 +1,14 @@
 # Project 3 — Municipal Service Request GIS Dashboard
 
-**Stack:** HTML · JavaScript · Leaflet.js · CSV (ArcGIS-ready)
+**Stack:** ArcGIS Online · Leaflet.js · HTML · JavaScript · CSV
 
-An interactive GIS dashboard mapping 50 municipal service requests across London, Ontario. Styled by issue type, priority, and status with real-time filtering.
+**Outcome:** Raw CSV turned into a live, publicly accessible spatial layer — viewable by anyone with a browser, no desktop GIS required.
+
+**Live links:**
+- 🗺 [ArcGIS Map Viewer](https://talgat.maps.arcgis.com/apps/mapviewer/index.html?webmap=f8924e3a2b9140aeb9e65f0b9888b2aa)
+- 📊 [ArcGIS Operations Dashboard](https://talgat.maps.arcgis.com/apps/dashboards/152147e339b24fb2ae2f9cb491468849)
+
+An interactive GIS map and operational dashboard of 50 municipal service requests across London, Ontario — published as an ArcGIS Online hosted feature layer, styled by issue type, with a full operations dashboard showing priority breakdown, issue distribution, and a live request list.
 
 ## Files
 
